@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🔤 Alphabet Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --paper-bg: #ffffff;
+            --paper-border: #f0e9df;
+            
+            --text-dark: #3e2712;
+            --muted: #8d7b68;
+            --correct: #4CAF50;
+            --wrong: #F44336;
+            
+            --block-shadow: rgba(0, 0, 0, 0.3);
+            
+            --font-ui: 'Nunito', sans-serif;
+            --font-block: 'Alfa Slab One', serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        /* ── The Full-Screen Wooden Table ── */
+        body {
+            font-family: var(--font-ui);
+            color: var(--text-dark);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+    
+            background-color: #ebd8c3;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.05' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E"),
+                linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 50%, rgba(0,0,0,0.03) 100%);
+        }
+        .app-shell {
+            width: 100%;
+            max-width: 1150px;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ── Header ── */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 28px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+            min-height: 80px; 
+        }
+        .app-header h1 {
+            font-size: 1.9rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 0.5px;
+            color: var(--text-dark);
+            font-weight: 800;
+        }
+        .breadcrumb {
+            opacity: 0.6;
+            font-size: 0.75em;
+            font-weight: 700;
+        }
+        .btn-back {
+            background: var(--paper-bg);
+            border: 2px solid var(--paper-border);
+            color: var(--text-dark);
+            padding: 10px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: var(--font-ui);
+            font-size: 1.1rem;
+            font-weight: 800;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .btn-back.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            border-color: #d1c8bd;
+        }
+
+        /* ── Main Menu Flashcards ── */
+        .study-menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 28px;
+            flex: 1;
+            align-content: center;
+        }
+        .study-menu-card {
+            background: var(--paper-bg);
+            border-radius: 20px;
+            padding: 34px 24px;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            min-height: 240px;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border: 1px solid var(--paper-border);
+        }
+        .study-menu-card:hover {
+            transform: translateY(-8px) rotate(-1deg);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        .study-menu-card .sm-icon {
+            font-size: 5rem;
+            filter: drop-shadow(0px 4px 4px rgba(0,0,0,0.1));
+            margin-bottom: 8px;
+        }
+        .study-menu-card .sm-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+        .study-menu-card .sm-desc {
+            font-size: 1.1rem;
+            color: var(--muted);
+            line-height: 1.4;
+            font-weight: 600;
+        }
+
+        /* ── Sub-views Container ── */
+        .sub-view {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* ── Study Tabs ── */
+        .study-tabs {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-shrink: 0;
+        }
+        .study-tab-btn {
+            background: var(--paper-bg);
+            border: 2px solid var(--paper-border);
+            color: var(--muted);
+            padding: 12px 26px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: var(--font-ui);
+            font-size: 1.15rem;
+            font-weight: 800;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.06);
+        }
+        .study-tab-btn:hover {
+            color: var(--text-dark);
+            transform: translateY(-2px);
+        }
+        .study-tab-btn.active {
+            border-color: #2196F3;
+            color: #2196F3;
+            background: #f0f7ff;
+            box-shadow: 0 6px 12px rgba(33, 150, 243, 0.15);
+        }
+        
+        /* ── Dynamic Wooden Toy Blocks ── */
+        .study-alphabet-grid-large {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 18px;
+            padding-bottom: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .toy-block {
+            background-color: #fdf5e6;
+            background-image: repeating-linear-gradient(
+                0deg, transparent, transparent 3px, rgba(0,0,0,0.03) 3px, rgba(0,0,0,0.03) 5px
+            );
+            border-radius: 8px;
+            width: 80px;
+            height: 80px;
+            padding: 0;
+            font-family: var(--font-block);
+            font-size: 2.8rem;
+            
+            color: var(--txt-c, var(--text-dark));
+            border: 7px solid var(--br-c, #ccc); 
+            
+            cursor: pointer;
+            transition: all 0.1s cubic-bezier(0.4, 0.0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            
+            box-shadow:
+                inset 2px 2px 0px rgba(255,255,255,0.8),
+                inset -2px -2px 0px rgba(0,0,0,0.1),
+                3px 6px 8px var(--block-shadow);
+            
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.15);
+            flex-shrink: 0;
+        }
+
+        .toy-block.white-text {
+            text-shadow: 
+                -1px -1px 0 #9E9E9E, 
+                 1px -1px 0 #9E9E9E, 
+                -1px  1px 0 #9E9E9E, 
+                 1px  1px 0 #9E9E9E, 
+                 2px  3px 4px rgba(0,0,0,0.4);
+        }
+
+        .toy-block:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow:
+                inset 2px 2px 0px rgba(255,255,255,0.8),
+                inset -2px -2px 0px rgba(0,0,0,0.1),
+                5px 10px 12px rgba(0,0,0,0.25);
+        }
+        
+        .toy-block:active {
+            transform: translateY(2px);
+            box-shadow:
+                inset 1px 1px 0px rgba(255,255,255,0.8),
+                inset -1px -1px 0px rgba(0,0,0,0.1),
+                1px 2px 3px rgba(0,0,0,0.2);
+        }
+
+        /* Drag & Drop Visual State */
+        .toy-block.drag-over {
+            opacity: 0.6;
+            transform: scale(0.95);
+        }
+
+        .toy-block.speaking { transform: scale(1.1); z-index: 10; }
+        .toy-block.correct-flash { transform: scale(1.15) rotate(5deg); z-index: 10; }
+        
+        .toy-block.wrong-flash { animation: blockShake 0.4s ease; filter: grayscale(0.5); }
+
+        @keyframes blockShake {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            25% { transform: translateX(-6px) rotate(-3deg); }
+            50% { transform: translateX(6px) rotate(3deg); }
+            75% { transform: translateX(-4px) rotate(-1deg); }
+        }
+
+        /* Spelling Bee Correct Answer "Piano Pop" Animation */
+        @keyframes pianoPop {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.1); box-shadow: 5px 25px 20px rgba(0,0,0,0.2); }
+            100% { transform: translateY(0) scale(1); }
+        }
+        
+        /* * FIX: Increased specificity so the dropIn animation 
+         * doesn't override the pianoPop and wrong/dropOut animations 
+         */
+        .spelling-drop-mat .toy-block.piano-pop {
+            animation: pianoPop 0.5s ease !important;
+            z-index: 20;
+        }
+
+        .spelling-drop-mat .toy-block.wrong-flash { 
+            animation: blockShake 0.4s ease !important; 
+            filter: grayscale(1) !important; 
+            background-color: #e0e0e0 !important;
+            border-color: #9e9e9e !important;
+        }
+
+        @keyframes dropOut {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(50px) scale(0.8); opacity: 0; }
+        }
+        
+        .spelling-drop-mat .toy-block.drop-out {
+            animation: dropOut 0.4s cubic-bezier(0.6, -0.28, 0.735, 0.045) forwards !important;
+        }
+
+        /* ── Compact Left-Aligned Sound Rows ── */
+        .sound-row {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            padding: 18px 24px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.03);
+            border: 2px dashed rgba(140, 80, 30, 0.2);
+            gap: 24px;
+            width: 100%;
+            justify-content: flex-start;
+        }
+        .sound-row-label {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            text-align: left;
+            border-right: 3px dashed rgba(140, 80, 30, 0.2);
+            padding-right: 20px;
+        }
+        .sound-row-blocks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .trouble-pair {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            padding: 10px 14px;
+            border: 2px solid rgba(140, 80, 30, 0.15);
+        }
+        .trouble-pair-sep {
+            color: var(--muted);
+            font-size: 1.2rem;
+            font-weight: 800;
+            font-family: var(--font-block);
+        }
+
+        /* ── Inline Controls & Scorecards ── */
+        .controls-score-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 24px;
+            width: 100%;
+            max-width: 1150px;
+            margin: 0 auto 28px auto; 
+        }
+        .controls-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+        .score-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .score-pill {
+            background: #fff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 800;
+            font-size: 1.15rem;
+            border: 2px solid var(--paper-border);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .score-correct { color: var(--correct); }
+        .score-wrong { color: var(--wrong); }
+        .score-round { color: #1E88E5; }
+        
+        /* Fixed height for feedback shifted to bottom */
+        .practice-feedback {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 38px; 
+            font-size: 1.4rem;
+            margin-top: 24px;
+            margin-bottom: 0;
+            font-weight: 800;
+            width: 100%;
+        }
+        .practice-feedback.correct { color: var(--correct); }
+        .practice-feedback.wrong { color: var(--wrong); }
+        
+        .practice-btn {
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: var(--font-ui);
+            font-size: 1.15rem;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            white-space: nowrap;
+        }
+        
+        /* Disabled Play Button State */
+        .practice-btn:disabled {
+            background: #B0BEC5 !important;
+            color: #ECEFF1 !important;
+            cursor: not-allowed;
+            box-shadow: none !important;
+            transform: none !important;
+            animation: none !important;
+            border-color: #B0BEC5 !important;
+        }
+
+        .btn-primary { background: #2196F3; color: #fff; }
+        .btn-primary:hover:not(:disabled) { background: #1976D2; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(33, 150, 243, 0.2); }
+        
+        .btn-warning { background: #FF9800; color: #fff; }
+        .btn-warning:hover:not(:disabled) { background: #F57C00; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(255, 152, 0, 0.2); }
+
+        .btn-success { background: #4CAF50; color: #fff; }
+        .btn-success:hover:not(:disabled) { background: #388E3C; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(76, 175, 80, 0.2); }
+
+        /* Attention Animation for Play Button */
+        @keyframes pulse-attention {
+            0% { transform: scale(1); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+            50% { transform: scale(1.06); box-shadow: 0 8px 16px rgba(33, 150, 243, 0.4); }
+            100% { transform: scale(1); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        }
+        .needs-play:not(:disabled) {
+            animation: pulse-attention 1.5s infinite;
+        }
+
+        /* ── Interactive Spelling Bee Area ── */
+        .spelling-drop-mat {
+            background: rgba(255, 255, 255, 0.6);
+            border: 3px dashed rgba(140, 80, 30, 0.3);
+            border-radius: 20px;
+            min-height: 130px;
+            width: 100%;
+            max-width: 800px;
+            margin: 24px auto 24px auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            padding: 20px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        /* Push down the alphabet grid and feedback in Listen & Select */
+        #practiceAlphabetGrid {
+            margin-top: 33px; 
+        }
+        .spelling-drop-mat:empty::before {
+            content: "Tap letters below to build the word";
+            color: rgba(141, 123, 104, 0.8);
+            font-size: 1.3rem;
+            font-weight: 800;
+            position: absolute;
+        }
+
+        .spelling-drop-mat .toy-block {
+            animation: dropIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+        
+        .spelling-drop-mat .toy-block::after {
+            content: "✕";
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #F44336;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            font-size: 14px;
+            font-family: sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            border: 2px solid white;
+        }
+        .spelling-drop-mat .toy-block:hover::after {
+            opacity: 1;
+        }
+
+        @keyframes dropIn {
+            0% { transform: translateY(-40px) scale(0.8); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .spelling-keyboard {
+            background: rgba(255,255,255,0.4);
+            padding: 28px;
+            border-radius: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 2px solid rgba(255,255,255,0.6);
+        }
+
+        /* ── Fullscreen Modals ── */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0.25s, opacity 0.25s;
+        }
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-container {
+            background: #fffef9;
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+            border-top: 8px solid #2196F3;
+            max-width: 450px;
+            width: 90%;
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(140, 80, 30, 0.3); border-radius: 10px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 850px) {
+            .controls-score-bar {
+                flex-direction: column;
+                justify-content: center;
+            }
+            .controls-group { justify-content: center; }
+            .score-group { justify-content: center; }
+            
+            .sound-row {
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+                padding: 16px;
+            }
+            .sound-row-label {
+                text-align: center;
+                min-width: auto;
+                border-right: none;
+                border-bottom: 3px dashed rgba(140, 80, 30, 0.2);
+                padding-right: 0;
+                padding-bottom: 8px;
+            }
+            .sound-row-blocks { justify-content: center; }
+            .toy-block { width: 65px; height: 65px; font-size: 2.2rem; border-width: 6px; }
+            .controls-score-bar { gap: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        
+        <div class="app-header">
+            <h1><span>🔤</span> Alphabet Lab <span class="breadcrumb" id="studyBreadcrumb"></span></h1>
+            <button class="btn-back" id="btnBackToMenu">← Back</button>
+        </div>
+
+        <div class="content-layer">
+
+            <div id="studyMainMenu" class="sub-view" style="display: flex;">
+                <div class="study-menu-grid">
+                    <div class="study-menu-card" data-target="listenRepeat">
+                        <span class="sm-icon">🗣️</span>
+                        <span class="sm-title">Listen & Repeat</span>
+                        <span class="sm-desc">Explore color-coded blocks. Browse by alphabet, sound groups, or tricky pairs.</span>
+                    </div>
+                    <div class="study-menu-card" data-target="listenSelect">
+                        <span class="sm-icon">🎧</span>
+                        <span class="sm-title">Listen & Select</span>
+                        <span class="sm-desc">Hear a letter and pick the right block. Track your progress in 10-round sets.</span>
+                    </div>
+                    <div class="study-menu-card" data-target="spellingBee">
+                        <span class="sm-icon">🐝</span>
+                        <span class="sm-title">Spelling Bee</span>
+                        <span class="sm-desc">Listen to the word and build it by pulling blocks onto the mat!</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="studyListenRepeat" class="sub-view">
+                <div class="study-tabs" id="lrTabs">
+                    <button class="study-tab-btn active" data-lr-mode="full">🔤 Full Alphabet</button>
+                    <button class="study-tab-btn" data-lr-mode="sound">🎵 Same Sound</button>
+                    <button class="study-tab-btn" data-lr-mode="trouble">⚠️ Trouble Pairs</button>
+                </div>
+                <div id="lrLettersArea" style="width: 100%; overflow-y: auto; padding-bottom: 20px;"></div>
+            </div>
+
+            <div id="studyListenSelect" class="sub-view">
+                <div class="controls-score-bar">
+                    <div class="controls-group">
+                        <button class="practice-btn btn-primary needs-play" id="btnListen">▶️ Play</button>
+                        <button class="practice-btn btn-warning" id="btnRepeat">🔁 Repeat</button>
+                    </div>
+                    <div class="score-group">
+                        <span class="score-pill">📍 <span class="score-round" id="practiceRoundDisplay">1</span>/10</span>
+                        <span class="score-pill">✅: <span class="score-correct" id="practiceScoreCorrect">0</span></span>
+                        <span class="score-pill">❌: <span class="score-wrong" id="practiceScoreWrong">0</span></span>
+                    </div>
+                </div>
+                
+                <div class="study-alphabet-grid-large" id="practiceAlphabetGrid"></div>
+                
+                <div class="practice-feedback" id="practiceFeedback">Press Play to start!</div>
+            </div>
+
+            <div id="studySpellingBee" class="sub-view">
+                <div class="controls-score-bar">
+                    <div class="controls-group">
+                        <button class="practice-btn btn-primary needs-play" id="btnSpellingNew">▶️ Play</button>
+                        <button class="practice-btn btn-warning" id="btnSpellingRepeat">🔁 Repeat</button>
+                        <button class="practice-btn btn-success" id="btnSpellingCheck">✅ Check</button>
+                    </div>
+                    <div class="score-group">
+                        <span class="score-pill">📍 <span class="score-round" id="spellingRoundDisplay">1</span>/10</span>
+                        <span class="score-pill">✅: <span class="score-correct" id="spellingCorrect">0</span></span>
+                        <span class="score-pill">❌: <span class="score-wrong" id="spellingWrong">0</span></span>
+                    </div>
+                </div>
+
+                <div class="spelling-drop-mat" id="spellingDropArea"></div>
+                
+                <div class="spelling-keyboard">
+                    <div class="study-alphabet-grid-large" id="spellingKeyboardGrid" style="padding-bottom: 0;"></div>
+                </div>
+                
+                <div class="practice-feedback" id="spellingFeedback">Press Play to start!</div>
+            </div>
+
+        </div>
+        
+        <div style="text-align: center; color: var(--muted); font-size: 0.95rem; margin-top: auto; padding-top: 20px; font-weight: 700;">
+            © 2026 Vinícius Nunes. Designed for interactive English language learning.
+        </div>
+    </div>
+
+    <div id="endGameModal" class="modal-overlay">
+        <div class="modal-container">
+            <h2 style="font-size: 3.5rem; margin-bottom: 10px;">🎉</h2>
+            <h3 style="font-size: 2.2rem; margin-bottom: 15px; color: var(--text-dark); font-weight: 800;">Congratulations!</h3>
+            <p style="font-size: 1.3rem; margin-bottom: 24px; color: var(--muted); font-weight: 700;">You completed 10 rounds.</p>
+            
+            <div style="display:flex; justify-content:center; gap: 24px; margin-bottom: 30px; font-size: 1.8rem;">
+                <span style="color:var(--correct); font-weight: 800;">✅: <span id="endScoreCorrect">0</span></span>
+                <span style="color:var(--wrong); font-weight: 800;">❌: <span id="endScoreWrong">0</span></span>
+            </div>
+            
+            <button class="practice-btn btn-primary" id="btnPlayAgain" style="font-size: 1.3rem; padding: 14px 36px;">Play Again 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==========================================
+            // PROTECTION LAYER (Anti-Cheat / Dev Tools)
+            // ==========================================
+            document.addEventListener('contextmenu', e => e.preventDefault());
+            document.addEventListener('keydown', e => {
+                if (
+                    e.key === 'F12' ||
+                    (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) ||
+                    (e.ctrlKey && (e.key === 'U' || e.key === 'u')) ||
+                    (e.metaKey && e.altKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j')) || // Mac variants
+                    (e.metaKey && e.shiftKey && (e.key === 'C' || e.key === 'c'))
+                ) {
+                    e.preventDefault();
+                }
+            });
+
+            // ==========================================
+            // DICTIONARY FOR SPELLING BEE
+            // ==========================================
+            const SPELLING_DICTIONARY = [
+                'APPLE', 'BANANA', 'ORANGE', 'GRAPE', 'LEMON', 'MELON', 'PEACH', 'BERRY',
+                'WATER', 'BREAD', 'CHEESE', 'PIZZA', 'SUGAR', 'HONEY', 'CANDY', 'JUICE',
+                'HOUSE', 'TABLE', 'CHAIR', 'WINDOW', 'FLOOR', 'CLOCK', 'PHONE', 'PLANT',
+                'PAPER', 'PENCIL', 'ERASER', 'SCHOOL', 'TEACHER', 'STUDENT', 'BOOK',
+                'NATURE', 'RIVER', 'OCEAN', 'BEACH', 'FOREST', 'MOUNTAIN', 'DESERT',
+                'ANIMAL', 'TIGER', 'LION', 'ZEBRA', 'MONKEY', 'RABBIT', 'SNAKE', 'HORSE',
+                'COLOR', 'YELLOW', 'PURPLE', 'GREEN', 'BROWN', 'BLACK', 'WHITE', 'SILVER',
+                'FAMILY', 'MOTHER', 'FATHER', 'SISTER', 'BROTHER', 'FRIEND', 'PEOPLE',
+                'MONDAY', 'FRIDAY', 'SUNDAY', 'SUMMER', 'WINTER', 'SPRING', 'AUTUMN'
+            ];
+
+            // ==========================================
+            // COLOR CODING SYSTEM (Based on vowel sounds)
+            // ==========================================
+            const blockColors = {
+                'A': { c: '#757575' }, 
+                'B': { c: '#4CAF50' }, 
+                'C': { c: '#4CAF50' }, 
+                'D': { c: '#4CAF50' }, 
+                'E': { c: '#4CAF50' }, 
+                'F': { c: '#E53935' }, 
+                'G': { c: '#4CAF50' }, 
+                'H': { c: '#757575' }, 
+                'I': { c: '#ffffff', br: '#ffffff' }, 
+                'J': { c: '#757575' }, 
+                'K': { c: '#757575' }, 
+                'L': { c: '#E53935' }, 
+                'M': { c: '#E53935' }, 
+                'N': { c: '#E53935' }, 
+                'O': { c: '#FBC02D' },
+                'P': { c: '#4CAF50' }, 
+                'Q': { c: '#1E88E5' }, 
+                'R': { c: '#8E24AA' }, 
+                'S': { c: '#E53935' }, 
+                'T': { c: '#4CAF50' }, 
+                'U': { c: '#1E88E5' }, 
+                'V': { c: '#4CAF50' }, 
+                'W': { c: '#1E88E5' }, 
+                'X': { c: '#E53935' }, 
+                'Y': { c: '#ffffff', br: '#ffffff' }, 
+                'Z': { c: '#4CAF50' }
+            };
+
+            function createToyBlock(letter) {
+                const btn = document.createElement('button');
+                btn.className = 'toy-block';
+                btn.textContent = letter;
+                
+                const colors = blockColors[letter] || { c: '#3e2712' };
+                btn.style.setProperty('--br-c', colors.br || colors.c);
+                btn.style.setProperty('--txt-c', colors.c);
+                
+                // Add class for pure white letters to render the heavy outline
+                if (colors.c === '#ffffff') {
+                    btn.classList.add('white-text');
+                }
+                
+                return btn;
+            }
+
+            // ==========================================
+            // AUDIO SYSTEM
+            // ==========================================
+            let currentAudio = null;
+            let spellingChainActive = false;
+
+            // Load special success/fail sounds
+            const lsCorrectSound = new Audio('https://raw.githubusercontent.com/notviniciuss-arch/alphabetlabs/e23835cb893ef962dcf077a7ff7a509810577343/correct-answer.mp3');
+            const sbCorrectSound = new Audio('https://raw.githubusercontent.com/notviniciuss-arch/alphabetlabs/e23835cb893ef962dcf077a7ff7a509810577343/correct-word.mp3');
+            const incorrectSound = new Audio('https://raw.githubusercontent.com/notviniciuss-arch/alphabetlabs/main/incorrect-answer.ogg');
+
+            function stopCurrentAudio() {
+                spellingChainActive = false;
+                if (currentAudio) { 
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                    currentAudio = null; 
+                }
+            }
+
+            function speakLetter(letter) {
+                stopCurrentAudio();
+                const upperLetter = letter.toUpperCase();
+                const url = `https://raw.githubusercontent.com/notviniciuss-arch/hangboard/main/sounds/${upperLetter}.mp3`;
+                const audio = new Audio(url);
+                currentAudio = audio;
+                audio.play().catch(err => console.warn(`Audio error for ${upperLetter}:`, err));
+            }
+
+            // ==========================================
+            // POP-UP MODAL SYSTEM
+            // ==========================================
+            const endModal = document.getElementById('endGameModal');
+            const endScoreCorrect = document.getElementById('endScoreCorrect');
+            const endScoreWrong = document.getElementById('endScoreWrong');
+            const btnPlayAgain = document.getElementById('btnPlayAgain');
+            let currentRestartCallback = null;
+
+            function showEndGameModal(correct, wrong, restartCallback) {
+                endScoreCorrect.textContent = correct;
+                endScoreWrong.textContent = wrong;
+                currentRestartCallback = restartCallback;
+                endModal.classList.add('active');
+            }
+
+            btnPlayAgain.addEventListener('click', () => {
+                endModal.classList.remove('active');
+                if (currentRestartCallback) currentRestartCallback();
+            });
+
+            // ==========================================
+            // VIEW NAVIGATION & GAME INIT
+            // ==========================================
+            const views = {
+                studyMainMenu: document.getElementById('studyMainMenu'),
+                studyListenRepeat: document.getElementById('studyListenRepeat'),
+                studyListenSelect: document.getElementById('studyListenSelect'),
+                studySpellingBee: document.getElementById('studySpellingBee')
+            };
+            
+            const breadcrumb = document.getElementById('studyBreadcrumb');
+            const btnBack = document.getElementById('btnBackToMenu');
+
+            function showView(viewId) {
+                Object.values(views).forEach(v => v.style.display = 'none');
+                
+                if (views[viewId]) {
+                    views[viewId].style.display = 'flex';
+                }
+
+                if (viewId === 'studyMainMenu') {
+                    breadcrumb.innerHTML = '';
+                    btnBack.classList.remove('visible');
+                } else {
+                    btnBack.classList.add('visible');
+                    if (viewId === 'studyListenRepeat') breadcrumb.innerHTML = ' ❯ Listen & Repeat';
+                    if (viewId === 'studyListenSelect') breadcrumb.innerHTML = ' ❯ Listen & Select';
+                    if (viewId === 'studySpellingBee') breadcrumb.innerHTML = ' ❯ Spelling Bee';
+                }
+
+                stopCurrentAudio();
+                spellingChainActive = false;
+                
+                if (viewId === 'studyListenRepeat') buildLRView();
+                if (viewId === 'studyListenSelect') { initListenSelectGame(); }
+                if (viewId === 'studySpellingBee') { initSpellingGame(); }
+            }
+
+            document.querySelectorAll('.study-menu-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const target = card.getAttribute('data-target');
+                    if (target === 'listenRepeat') showView('studyListenRepeat');
+                    if (target === 'listenSelect') showView('studyListenSelect');
+                    if (target === 'spellingBee') showView('studySpellingBee');
+                });
+            });
+
+            btnBack.addEventListener('click', () => showView('studyMainMenu'));
+
+            // ==========================================
+            // MODULE 1: LISTEN & REPEAT
+            // ==========================================
+            let currentLRMode = 'full';
+            const lrTabs = document.getElementById('lrTabs');
+            const lrLettersArea = document.getElementById('lrLettersArea');
+
+            lrTabs.addEventListener('click', e => {
+                const tab = e.target.closest('.study-tab-btn');
+                if (!tab) return;
+                lrTabs.querySelectorAll('.study-tab-btn').forEach(b => b.classList.remove('active'));
+                tab.classList.add('active');
+                currentLRMode = tab.getAttribute('data-lr-mode');
+                buildLRView();
+            });
+
+            function buildSoundRowBox(label, letters) {
+                const row = document.createElement('div');
+                row.className = 'sound-row';
+                row.style.flex = '1';
+                row.style.minWidth = '280px';
+                row.style.marginBottom = '0'; 
+                
+                row.innerHTML = `<div class="sound-row-label" style="min-width: 120px;">${label}</div>`;
+                
+                const blocks = document.createElement('div');
+                blocks.className = 'sound-row-blocks';
+                letters.forEach(l => {
+                    const block = createToyBlock(l);
+                    block.addEventListener('click', () => {
+                        lrLettersArea.querySelectorAll('.toy-block').forEach(b => b.classList.remove('speaking'));
+                        block.classList.add('speaking');
+                        speakLetter(l);
+                        setTimeout(() => block.classList.remove('speaking'), 800);
+                    });
+                    blocks.appendChild(block);
+                });
+                row.appendChild(blocks);
+                return row;
+            }
+
+            function createRowContainer() {
+                const row = document.createElement('div');
+                row.style.display = 'flex';
+                row.style.gap = '24px';
+                row.style.width = '100%';
+                row.style.flexWrap = 'wrap';
+                return row;
+            }
+
+            function buildLRView() {
+                lrLettersArea.innerHTML = '';
+                
+                const list = document.createElement('div');
+                list.style.display = 'flex';
+                list.style.flexDirection = 'column';
+                list.style.gap = '20px';
+                
+                if (currentLRMode === 'full') {
+                    const r1 = createRowContainer();
+                    r1.appendChild(buildSoundRowBox('🔤 Full Alphabet', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')));
+                    list.appendChild(r1);
+
+                    const r2 = createRowContainer();
+                    r2.appendChild(buildSoundRowBox('🔴 Core Vowels', ['A', 'E', 'I', 'O', 'U']));
+                    list.appendChild(r2);
+                    
+                    lrLettersArea.appendChild(list);
+                } 
+                else if (currentLRMode === 'sound') {
+                    const r1 = createRowContainer();
+                    r1.appendChild(buildSoundRowBox('Long E /iː/', ['B', 'C', 'D', 'E', 'G', 'P', 'T', 'V', 'Z']));
+                    list.appendChild(r1);
+
+                    const r2 = createRowContainer();
+                    r2.appendChild(buildSoundRowBox('Short E /ɛ/', ['F', 'L', 'M', 'N', 'S', 'X']));
+                    list.appendChild(r2);
+
+                    const r3 = createRowContainer();
+                    r3.appendChild(buildSoundRowBox('Long A /eɪ/', ['A', 'H', 'J', 'K']));
+                    r3.appendChild(buildSoundRowBox('Long U /juː/', ['Q', 'U', 'W']));
+                    list.appendChild(r3);
+
+                    const r4 = createRowContainer();
+                    r4.appendChild(buildSoundRowBox('Long I /aɪ/', ['I', 'Y']));
+                    r4.appendChild(buildSoundRowBox('Long O /oʊ/', ['O']));
+                    r4.appendChild(buildSoundRowBox('R /ɑr/', ['R']));
+                    list.appendChild(r4);
+                    
+                    lrLettersArea.appendChild(list);
+                } 
+                else {
+                    const r1 = createRowContainer();
+                    const tRow = document.createElement('div');
+                    tRow.className = 'sound-row';
+                    tRow.style.flex = '1';
+                    tRow.style.marginBottom = '0';
+                    tRow.innerHTML = `<div class="sound-row-label">⚠️ Trouble Pairs</div>`;
+                    
+                    const tBlocks = document.createElement('div');
+                    tBlocks.className = 'sound-row-blocks';
+                    
+                    [
+                        ['M', 'N'], ['B', 'P'], ['K', 'Q'], ['G', 'J'], ['E', 'I'], 
+                        ['X', 'S'], ['E', 'A'], ['H', 'D'], ['U', 'W'], ['A', 'I'], ['G', 'D']
+                    ].forEach(pair => {
+                        const pd = document.createElement('div');
+                        pd.className = 'trouble-pair';
+                        
+                        const b1 = createToyBlock(pair[0]);
+                        b1.addEventListener('click', () => { speakLetter(pair[0]); });
+                        
+                        const sep = document.createElement('span');
+                        sep.className = 'trouble-pair-sep';
+                        sep.textContent = 'vs';
+                        
+                        const b2 = createToyBlock(pair[1]);
+                        b2.addEventListener('click', () => { speakLetter(pair[1]); });
+                        
+                        pd.appendChild(b1);
+                        pd.appendChild(sep);
+                        pd.appendChild(b2);
+                        tBlocks.appendChild(pd);
+                    });
+                    
+                    tRow.appendChild(tBlocks);
+                    r1.appendChild(tRow);
+                    list.appendChild(r1);
+                    
+                    lrLettersArea.appendChild(list);
+                }
+            }
+
+
+            // ==========================================
+            // MODULE 2: LISTEN & SELECT
+            // ==========================================
+            let lsRound = 1;
+            let practiceScoreCorrect = 0;
+            let practiceScoreWrong = 0;
+            let currentPracticeLetter = null;
+            let practiceActive = false;
+            let availablePracticeLetters = [];
+
+            function initListenSelectGame() {
+                lsRound = 1;
+                practiceScoreCorrect = 0;
+                practiceScoreWrong = 0;
+                availablePracticeLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+                
+                updateLSScoreUI();
+                buildPracticeGrid();
+                clearPracticeHighlights();
+                
+                practiceActive = false;
+                currentPracticeLetter = null;
+                
+                const btnListen = document.getElementById('btnListen');
+                btnListen.disabled = false;
+                btnListen.classList.add('needs-play');
+                
+                document.getElementById('practiceFeedback').textContent = 'Press Play to start!';
+                document.getElementById('practiceFeedback').className = 'practice-feedback';
+            }
+
+            function updateLSScoreUI() {
+                document.getElementById('practiceRoundDisplay').textContent = lsRound;
+                document.getElementById('practiceScoreCorrect').textContent = practiceScoreCorrect;
+                document.getElementById('practiceScoreWrong').textContent = practiceScoreWrong;
+            }
+
+            function nextListenSelectRound() {
+                lsRound++;
+                if (lsRound > 10) {
+                    showEndGameModal(practiceScoreCorrect, practiceScoreWrong, initListenSelectGame);
+                    return; 
+                }
+                document.getElementById('practiceRoundDisplay').textContent = lsRound;
+                startPracticeRound();
+            }
+
+            function buildPracticeGrid() {
+                const g = document.getElementById('practiceAlphabetGrid');
+                g.innerHTML = '';
+                'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l => {
+                    const btn = createToyBlock(l);
+                    btn.addEventListener('click', () => onPracticeClick(l, btn));
+                    g.appendChild(btn);
+                });
+            }
+
+            function clearPracticeHighlights() {
+                document.getElementById('practiceAlphabetGrid').querySelectorAll('.toy-block').forEach(b => {
+                    b.classList.remove('correct-flash', 'wrong-flash', 'speaking');
+                });
+            }
+
+            function onPracticeClick(letter, btn) {
+                if (!practiceActive || !currentPracticeLetter) return;
+                
+                clearPracticeHighlights();
+                
+                if (letter === currentPracticeLetter) {
+                    // Play correct answer sound
+                    lsCorrectSound.currentTime = 0;
+                    lsCorrectSound.play().catch(e => console.warn(e));
+                    
+                    btn.classList.add('correct-flash'); 
+                    practiceScoreCorrect++;
+                    updateLSScoreUI();
+                    
+                    document.getElementById('practiceFeedback').textContent = '✅ Correct!';
+                    document.getElementById('practiceFeedback').className = 'practice-feedback correct';
+                    practiceActive = false;
+                    
+                    setTimeout(() => { 
+                        if (views.studyListenSelect.style.display === 'flex' && !practiceActive) {
+                            nextListenSelectRound(); 
+                        }
+                    }, 1400);
+                } else {
+                    // Play incorrect sound
+                    incorrectSound.currentTime = 0;
+                    incorrectSound.play().catch(e => console.warn(e));
+                    
+                    btn.classList.add('wrong-flash');
+                    practiceScoreWrong++;
+                    updateLSScoreUI();
+                    
+                    document.getElementById('practiceFeedback').textContent = '❌ Try again!';
+                    document.getElementById('practiceFeedback').className = 'practice-feedback wrong';
+                    setTimeout(() => btn.classList.remove('wrong-flash'), 500);
+                }
+            }
+
+            function startPracticeRound() {
+                const btnListen = document.getElementById('btnListen');
+                btnListen.disabled = true;
+                btnListen.classList.remove('needs-play');
+                
+                clearPracticeHighlights();
+                document.getElementById('practiceFeedback').textContent = '';
+                document.getElementById('practiceFeedback').className = 'practice-feedback';
+                
+                if (availablePracticeLetters.length === 0) {
+                    availablePracticeLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+                }
+                const randIndex = Math.floor(Math.random() * availablePracticeLetters.length);
+                currentPracticeLetter = availablePracticeLetters.splice(randIndex, 1)[0];
+                
+                practiceActive = true;
+                
+                speakLetter(currentPracticeLetter);
+                
+                document.getElementById('practiceAlphabetGrid').querySelectorAll('.toy-block').forEach(b => {
+                    b.classList.add('speaking');
+                    setTimeout(() => b.classList.remove('speaking'), 400);
+                });
+            }
+
+            document.getElementById('btnListen').addEventListener('click', () => { 
+                stopCurrentAudio();
+                
+                if (!practiceActive) {
+                    startPracticeRound(); 
+                }
+            });
+            
+            document.getElementById('btnRepeat').addEventListener('click', () => { 
+                if (currentPracticeLetter && practiceActive) { 
+                    stopCurrentAudio();
+                    speakLetter(currentPracticeLetter);
+                    document.getElementById('practiceFeedback').textContent = '🔁 Again...';
+                    document.getElementById('practiceFeedback').className = 'practice-feedback'; 
+                } 
+            });
+
+
+            // ==========================================
+            // MODULE 3: SPELLING BEE
+            // ==========================================
+            let sbRound = 1;
+            let spellingBeeWord = '';
+            let currentSpellingArray = [];
+            let spellingCorrectCount = 0;
+            let spellingWrongCount = 0;
+            let spellingBeeActive = false;
+            let draggedIndex = null;
+            
+            const spellingDropArea = document.getElementById('spellingDropArea');
+            const spellingKeyboardGrid = document.getElementById('spellingKeyboardGrid');
+            const spellingFeedback = document.getElementById('spellingFeedback');
+
+            function initSpellingGame() {
+                sbRound = 1;
+                spellingCorrectCount = 0;
+                spellingWrongCount = 0;
+                updateSpellingScoreUI();
+                buildSpellingKeyboard();
+                resetSpellingBoard();
+                
+                const btnSpellingNew = document.getElementById('btnSpellingNew');
+                btnSpellingNew.disabled = false;
+                btnSpellingNew.classList.add('needs-play');
+                
+                document.getElementById('spellingFeedback').textContent = 'Press Play to start!';
+                document.getElementById('spellingFeedback').className = 'practice-feedback';
+                spellingBeeActive = false;
+            }
+
+            function updateSpellingScoreUI() {
+                document.getElementById('spellingRoundDisplay').textContent = sbRound;
+                document.getElementById('spellingCorrect').textContent = spellingCorrectCount;
+                document.getElementById('spellingWrong').textContent = spellingWrongCount;
+            }
+
+            function nextSpellingRound() {
+                sbRound++;
+                if (sbRound > 10) {
+                    showEndGameModal(spellingCorrectCount, spellingWrongCount, initSpellingGame);
+                    return;
+                }
+                document.getElementById('spellingRoundDisplay').textContent = sbRound;
+                resetSpellingBoard();
+                startSpellingRound();
+            }
+
+            function resetSpellingBoard() {
+                spellingBeeWord = '';
+                spellingBeeActive = false;
+                currentSpellingArray = [];
+                renderSpellingDropArea();
+                spellingFeedback.textContent = '';
+                spellingFeedback.className = 'practice-feedback';
+                stopCurrentAudio();
+                spellingChainActive = false;
+            }
+
+            function renderSpellingDropArea() {
+                spellingDropArea.innerHTML = '';
+                currentSpellingArray.forEach((letter, index) => {
+                    const block = createToyBlock(letter);
+                    block.title = "Click to remove, or drag to reorder";
+                    block.draggable = true;
+
+                    // Tap to remove
+                    block.addEventListener('click', () => {
+                        if (!spellingBeeActive) return;
+                        currentSpellingArray.splice(index, 1);
+                        renderSpellingDropArea();
+                    });
+
+                    // HTML5 Drag & Drop to Reorder
+                    block.addEventListener('dragstart', (e) => {
+                        if (!spellingBeeActive) { e.preventDefault(); return; }
+                        draggedIndex = index;
+                        e.dataTransfer.effectAllowed = 'move';
+                        setTimeout(() => block.style.opacity = '0.5', 0);
+                    });
+
+                    block.addEventListener('dragend', () => {
+                        block.style.opacity = '1';
+                        draggedIndex = null;
+                        spellingDropArea.querySelectorAll('.toy-block').forEach(b => b.classList.remove('drag-over'));
+                    });
+
+                    block.addEventListener('dragover', (e) => {
+                        e.preventDefault(); 
+                        e.dataTransfer.dropEffect = 'move';
+                        block.classList.add('drag-over');
+                    });
+
+                    block.addEventListener('dragleave', () => {
+                        block.classList.remove('drag-over');
+                    });
+
+                    block.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        block.classList.remove('drag-over');
+                        if (draggedIndex === null || draggedIndex === index || !spellingBeeActive) return;
+
+                        // Insert dragged element into the new index
+                        const letterToMove = currentSpellingArray.splice(draggedIndex, 1)[0];
+                        currentSpellingArray.splice(index, 0, letterToMove);
+                        renderSpellingDropArea();
+                    });
+
+                    spellingDropArea.appendChild(block);
+                });
+            }
+
+            function buildSpellingKeyboard() {
+                spellingKeyboardGrid.innerHTML = '';
+                'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l => {
+                    const btn = createToyBlock(l);
+                    btn.addEventListener('click', () => {
+                        if (!spellingBeeActive) return;
+                        currentSpellingArray.push(l);
+                        renderSpellingDropArea();
+                    });
+                    spellingKeyboardGrid.appendChild(btn);
+                });
+            }
+
+            function spellWordAudioOnly(word, onComplete) {
+                stopCurrentAudio();
+                spellingChainActive = true;
+                const letters = word.split('');
+                let i = 0;
+
+                function playNext() {
+                    if (!spellingChainActive) return;
+                    if (i >= letters.length) {
+                        if (onComplete) onComplete();
+                        return;
+                    }
+                    const url = `https://raw.githubusercontent.com/notviniciuss-arch/hangboard/main/sounds/${letters[i]}.mp3`;
+                    const audio = new Audio(url);
+                    currentAudio = audio;
+                    audio.play().catch(() => {});
+                    audio.onended = () => { 
+                        i++;
+                        setTimeout(playNext, 80); 
+                    };
+                }
+                playNext();
+            }
+
+            function pickSpellingWord() {
+                let w;
+                do { 
+                    w = SPELLING_DICTIONARY[Math.floor(Math.random() * SPELLING_DICTIONARY.length)]; 
+                } while (w === spellingBeeWord);
+                spellingBeeWord = w;
+            }
+
+            function startSpellingRound() {
+                const btnSpellingNew = document.getElementById('btnSpellingNew');
+                btnSpellingNew.disabled = true;
+                btnSpellingNew.classList.remove('needs-play');
+                
+                stopCurrentAudio();
+                spellingChainActive = false;
+                
+                spellingBeeActive = true; 
+                
+                currentSpellingArray = [];
+                renderSpellingDropArea();
+                
+                spellingFeedback.textContent = '🎧 Start building the word while you listen!';
+                spellingFeedback.className = 'practice-feedback';
+                
+                pickSpellingWord();
+                
+                spellWordAudioOnly(spellingBeeWord, null);
+            }
+
+            function checkSpelling() {
+                if (!spellingBeeActive || !spellingBeeWord) return;
+                
+                const answer = currentSpellingArray.join('');
+                if (!answer) {
+                    spellingFeedback.textContent = '⚠️ Place some blocks on the mat first!';
+                    return;
+                }
+                
+                spellingBeeActive = false;
+                spellingChainActive = false;
+                stopCurrentAudio();
+                
+                if (answer === spellingBeeWord) {
+                    spellingCorrectCount++;
+                    updateSpellingScoreUI();
+                    
+                    spellingFeedback.textContent = `🎉 Correct! You built "${spellingBeeWord}"`;
+                    spellingFeedback.className = 'practice-feedback correct';
+                    
+                    // Play success word sound
+                    sbCorrectSound.currentTime = 0;
+                    sbCorrectSound.play().catch(e => console.warn(e));
+
+                    // Staggered Piano Pop Effect
+                    const blocks = spellingDropArea.querySelectorAll('.toy-block');
+                    blocks.forEach((b, i) => {
+                        setTimeout(() => {
+                            b.classList.add('piano-pop');
+                        }, i * 200); 
+                    });
+                    
+                    setTimeout(() => {
+                        blocks.forEach(b => b.classList.remove('piano-pop'));
+                        nextSpellingRound();
+                    }, (blocks.length * 200) + 1200);
+                    
+                } else {
+                    spellingWrongCount++;
+                    updateSpellingScoreUI();
+                    
+                    spellingFeedback.textContent = `❌ Let's try again! It was "${spellingBeeWord}".`;
+                    spellingFeedback.className = 'practice-feedback wrong';
+                    
+                    // Play incorrect sound
+                    incorrectSound.currentTime = 0;
+                    incorrectSound.play().catch(e => console.warn(e));
+                    
+                    // Apply grey shake, then drop-out animation
+                    const blocks = spellingDropArea.querySelectorAll('.toy-block');
+                    blocks.forEach(b => b.classList.add('wrong-flash'));
+                    
+                    setTimeout(() => {
+                        blocks.forEach(b => b.classList.add('drop-out'));
+                        
+                        // Clear mat once they drop out
+                        setTimeout(() => {
+                            currentSpellingArray = [];
+                            renderSpellingDropArea();
+                            spellingBeeActive = true;
+                            spellingFeedback.textContent = '🎧 Tap the blocks to build it! (Drag them to reorder)';
+                            spellingFeedback.className = 'practice-feedback';
+                        }, 400); // 400ms matching the dropOut CSS duration
+                        
+                    }, 800); // 800ms gives them time to see the grey flash before drop out
+                }
+            }
+
+            document.getElementById('btnSpellingNew').addEventListener('click', () => { 
+                if (!spellingBeeActive) {
+                    startSpellingRound();
+                }
+            });
+            
+            document.getElementById('btnSpellingRepeat').addEventListener('click', () => {
+                if (!spellingBeeWord) return;
+                stopCurrentAudio();
+                spellingChainActive = false;
+                
+                spellingBeeActive = true; 
+                
+                spellingFeedback.textContent = '🔁 Repeating...';
+                spellingFeedback.className = 'practice-feedback';
+                
+                spellWordAudioOnly(spellingBeeWord, () => {
+                    spellingFeedback.textContent = '🎧 Tap the blocks to build it! (Drag them to reorder)';
+                    spellingFeedback.className = 'practice-feedback'; 
+                });
+            });
+
+            document.getElementById('btnSpellingCheck').addEventListener('click', checkSpelling);
+
+            // Initialize app directly to the Main Menu
+            showView('studyMainMenu');
+
+        })();
+    </script>
+</body>
+</html>
